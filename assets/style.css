@@ -47,12 +47,12 @@ main {
   font-size: var(--content-font-size, 16px);
 }
 #content h1, #content h2, #content h3, #content h4 {
-  line-height: 1.35; margin: 1.4em 0 .65em; color: var(--accent);
+  line-height: 1.35; margin: 1.4em 0 .65em;
 }
 #content p { margin: .85em 0; }
 #content ol, #content ul { padding-left: 1.5rem; }
 #content li { padding-left: .25rem; margin: .35em 0; }
-#content li::marker { color: var(--accent); font-weight: 700; }
+#content li::marker { font-weight: 700; }
 #content img { max-width: 100%; height: auto; }
 .floating-menu { position: fixed; z-index: 1000; top: 14px; left: 14px; }
 .menu-toggle {
