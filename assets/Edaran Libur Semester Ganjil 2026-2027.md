@@ -36,3 +36,6 @@ Berdasarkan hasil rapat Pengurus Yayasan bersama Bagian Pendidikan dan Pesantren
 Demikian surat edaran ini disampaikan untuk menjadi perhatian dan pedoman bagi seluruh pihak terkait serta dilaksanakan sebagaimana mestinya. Atas perhatian, kerja sama, dan tanggung jawab Bapak/Ibu, kami mengucapkan terima kasih.
 
 *Wassalamu’alaikum Warahmatullahi Wabarakatuh.*
+
+
+[**Baca file PDF**] (https://drive.google.com/file/d/15akL4K602K4F-SYF3rsNXEyPpPdN7NzI/view?usp=sharing)
