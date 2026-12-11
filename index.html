@@ -4,161 +4,99 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="theme-color" content="#ffffff">
-  <title>Edaran Libur Semester Ganjil 2026/2027</title>
+  <title>Info dan Pemberitahuan</title>
   <style>
     :root {
       color-scheme: light;
-      --page: #ffffff;
-      --ink: #202820;
-      --muted: #687368;
-      --line: #e3e9e2;
-      --accent: #237a4b;
-      --panel: #ffffff;
-      --panel-shadow: 0 8px 28px rgb(0 0 0 / 14%);
+      --page: #fff; --ink: #202820; --muted: #687368;
+      --line: #e3e9e2; --accent: #237a4b; --panel: #fff;
+      --shadow: 0 8px 28px rgb(0 0 0 / 14%);
     }
     html[data-theme="dark"] {
       color-scheme: dark;
-      --page: #151a16;
-      --ink: #e7eee8;
-      --muted: #a2afa4;
-      --line: #354238;
-      --accent: #73c995;
-      --panel: #202820;
-      --panel-shadow: 0 8px 28px rgb(0 0 0 / 38%);
+      --page: #151a16; --ink: #e7eee8; --muted: #a2afa4;
+      --line: #354238; --accent: #73c995; --panel: #202820;
+      --shadow: 0 8px 28px rgb(0 0 0 / 38%);
     }
     @media (prefers-color-scheme: dark) {
       html[data-theme="system"] {
         color-scheme: dark;
-        --page: #151a16;
-        --ink: #e7eee8;
-        --muted: #a2afa4;
-        --line: #354238;
-        --accent: #73c995;
-        --panel: #202820;
-        --panel-shadow: 0 8px 28px rgb(0 0 0 / 38%);
+        --page: #151a16; --ink: #e7eee8; --muted: #a2afa4;
+        --line: #354238; --accent: #73c995; --panel: #202820;
+        --shadow: 0 8px 28px rgb(0 0 0 / 38%);
       }
     }
     * { box-sizing: border-box; }
     html, body { width: 100%; min-height: 100%; margin: 0; }
     body {
-      min-height: 100vh;
-      min-height: 100svh;
-      background: var(--page);
-      color: var(--ink);
+      min-height: 100vh; min-height: 100svh;
+      background: var(--page); color: var(--ink);
       font: 16px/1.75 system-ui, -apple-system, "Segoe UI", sans-serif;
-      transition: background-color .2s, color .2s;
     }
     main {
-      width: 100%;
-      min-height: 100vh;
-      min-height: 100svh;
-      margin: 0;
-      padding: clamp(20px, 4vw, 48px) clamp(18px, 5vw, 64px);
+      width: 100%; min-height: 100vh; min-height: 100svh;
+      padding: 24px clamp(18px, 5vw, 64px);
       background: var(--page);
     }
-    header {
-      margin-bottom: 30px;
-      padding-bottom: 18px;
-      border-bottom: 2px solid var(--accent);
+    #fileList {
+      display: flex; flex-wrap: wrap; gap: 8px 18px;
+      margin: 0 0 22px; padding: 0 0 14px;
+      border-bottom: 1px solid var(--line);
+      list-style: none;
     }
-    .eyebrow {
-      margin: 0 0 6px;
-      color: var(--accent);
-      font-size: .78rem;
-      font-weight: 700;
-      letter-spacing: .1em;
-      text-transform: uppercase;
+    #fileList a {
+      color: var(--accent); text-decoration: none;
+      overflow-wrap: anywhere;
     }
-    h1 { margin: 0; font-size: clamp(1.4rem, 3vw, 2rem); line-height: 1.3; }
+    #fileList a:hover { text-decoration: underline; }
+    #fileList a[aria-current="page"] { font-weight: 700; text-decoration: underline; }
     #content { width: 100%; max-width: none; font-size: var(--content-font-size, 16px); }
-    #content h3 { margin: 1.8em 0 .65em; color: var(--accent); font-size: 1.15em; }
+    #content:empty { display: none; }
+    #content h1, #content h2, #content h3, #content h4 {
+      line-height: 1.35; margin: 1.4em 0 .65em; color: var(--accent);
+    }
     #content p { margin: .85em 0; }
     #content ol, #content ul { padding-left: 1.5rem; }
     #content li { padding-left: .25rem; margin: .35em 0; }
     #content li::marker { color: var(--accent); font-weight: 700; }
-    #content strong { font-weight: 700; }
-    #content em { color: var(--muted); }
-    #status { color: var(--muted); text-align: center; }
-    footer {
-      margin-top: 36px;
-      padding-top: 16px;
-      border-top: 1px solid var(--line);
-      color: var(--muted);
-      font-size: .82rem;
-      text-align: center;
-    }
-
-    /* Menu pengaturan mengambang */
-    .floating-menu {
-      position: fixed;
-      z-index: 1000;
-      top: 14px;
-      left: 14px;
-    }
+    #content img { max-width: 100%; height: auto; }
+    .floating-menu { position: fixed; z-index: 1000; top: 14px; left: 14px; }
     .menu-toggle {
-      display: grid;
-      width: 44px;
-      height: 44px;
-      place-items: center;
-      border: 1px solid var(--line);
-      border-radius: 50%;
-      background: var(--panel);
-      color: var(--ink);
-      box-shadow: var(--panel-shadow);
-      cursor: pointer;
+      display: grid; width: 44px; height: 44px; place-items: center;
+      border: 1px solid var(--line); border-radius: 50%;
+      background: var(--panel); color: var(--ink);
+      box-shadow: var(--shadow); cursor: pointer;
     }
-    .menu-toggle:hover { border-color: var(--accent); }
     .menu-toggle svg { width: 22px; height: 22px; }
     .menu-panel {
-      position: absolute;
-      top: 52px;
-      left: 0;
-      width: min(280px, calc(100vw - 28px));
-      padding: 16px;
-      border: 1px solid var(--line);
-      border-radius: 12px;
-      background: var(--panel);
-      color: var(--ink);
-      box-shadow: var(--panel-shadow);
+      position: absolute; top: 52px; left: 0;
+      width: min(280px, calc(100vw - 28px)); padding: 16px;
+      border: 1px solid var(--line); border-radius: 12px;
+      background: var(--panel); color: var(--ink); box-shadow: var(--shadow);
     }
     .menu-panel[hidden] { display: none; }
     .menu-title { margin: 0 0 14px; font-size: 1rem; font-weight: 700; }
     .setting { margin-top: 14px; }
     .setting-label {
-      display: block;
-      margin-bottom: 8px;
-      color: var(--muted);
-      font-size: .85rem;
-      font-weight: 600;
+      display: block; margin-bottom: 8px;
+      color: var(--muted); font-size: .85rem; font-weight: 600;
     }
     .theme-options { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .theme-options button {
-      min-height: 36px;
-      padding: 6px 4px;
-      border: 1px solid var(--line);
-      border-radius: 7px;
-      background: transparent;
-      color: var(--ink);
-      font: inherit;
-      font-size: .8rem;
-      cursor: pointer;
+      min-height: 36px; padding: 6px 4px;
+      border: 1px solid var(--line); border-radius: 7px;
+      background: transparent; color: var(--ink); font: inherit;
+      font-size: .8rem; cursor: pointer;
     }
     .theme-options button[aria-pressed="true"] {
-      border-color: var(--accent);
+      border-color: var(--accent); color: var(--accent); font-weight: 700;
       background: color-mix(in srgb, var(--accent) 13%, transparent);
-      color: var(--accent);
-      font-weight: 700;
     }
     .font-control { display: grid; grid-template-columns: 1fr auto; gap: 10px; align-items: center; }
-    .font-control input { width: 100%; accent-color: var(--accent); cursor: pointer; }
+    .font-control input { width: 100%; accent-color: var(--accent); }
     #fontValue { min-width: 42px; color: var(--muted); font-size: .85rem; text-align: right; }
-    @media (max-width: 600px) {
-      body { font-size: 15px; }
-      main { padding: 20px 18px 32px; }
-      header { margin-bottom: 22px; }
-    }
     @media print {
-      .floating-menu { display: none; }
+      .floating-menu, #fileList { display: none; }
       main { min-height: 0; padding: 0; }
     }
   </style>
@@ -172,10 +110,8 @@
         <path d="M4 6h16M4 12h16M4 18h16"/>
       </svg>
     </button>
-
     <section class="menu-panel" id="menuPanel" aria-label="Pengaturan tampilan" hidden>
       <p class="menu-title">Pengaturan Tampilan</p>
-
       <div class="setting">
         <span class="setting-label">Tema</span>
         <div class="theme-options" role="group" aria-label="Pilih tema">
@@ -184,7 +120,6 @@
           <button type="button" data-theme-choice="dark" aria-pressed="false">Gelap</button>
         </div>
       </div>
-
       <div class="setting">
         <label class="setting-label" for="fontSize">Ukuran font</label>
         <div class="font-control">
@@ -196,45 +131,76 @@
   </div>
 
   <main>
-    <header>
-      <p class="eyebrow">Yayasan Hajarun Najah</p>
-      <h1>Edaran Libur Semester Ganjil<br>Tahun Pelajaran 2026/2027</h1>
-    </header>
-    <article id="content" aria-live="polite">
-      <p id="status">Memuat isi surat edaran…</p>
-    </article>
-    <footer>Dokumen edaran · Tahun Pelajaran 2026/2027</footer>
+    <nav aria-label="Daftar pemberitahuan">
+      <ul id="fileList"></ul>
+    </nav>
+    <article id="content" aria-live="polite"></article>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
   <script>
-    const markdownPath = "assets/Edaran%20Libur%20Semester%20Ganjil%202026-2027.md";
+    const owner = "mrkey7";
+    const repository = "tbi3pi";
+    const branch = "main";
+    const assetsApi = `https://api.github.com/repos/${owner}/${repository}/contents/assets?ref=${branch}`;
+    const rawBase = `https://raw.githubusercontent.com/${owner}/${repository}/${branch}/assets/`;
+    const fileList = document.getElementById("fileList");
+    const content = document.getElementById("content");
 
-    async function tampilkanEdaran() {
-      const area = document.getElementById("content");
+    async function loadMarkdownFile(file, link) {
       try {
-        const response = await fetch(markdownPath);
+        const response = await fetch(rawBase + encodeURIComponent(file));
         if (!response.ok) throw new Error("HTTP " + response.status);
         const markdown = await response.text();
-        if (!window.marked) throw new Error("Pustaka Markdown gagal dimuat.");
-        area.innerHTML = marked.parse(markdown, { breaks: false });
+        content.innerHTML = marked.parse(markdown, { breaks: false });
+        fileList.querySelectorAll("a").forEach(a => a.removeAttribute("aria-current"));
+        link.setAttribute("aria-current", "page");
+        document.title = file.replace(/\.md$/i, "");
       } catch (error) {
-        area.innerHTML =
-          "<p>Isi surat edaran tidak dapat dimuat.</p>" +
-          "<p>Pastikan halaman dibuka melalui web server dan file Markdown tersedia di folder <code>assets</code>.</p>" +
-          "<p><small>" + error.message + "</small></p>";
+        content.replaceChildren();
+        console.error("Gagal memuat file Markdown:", error);
+      }
+    }
+
+    async function loadFileList() {
+      try {
+        const response = await fetch(assetsApi);
+        if (!response.ok) throw new Error("HTTP " + response.status);
+        const files = await response.json();
+        const markdownFiles = files
+          .filter(file => file.type === "file" && file.name.toLowerCase().endsWith(".md"))
+          .sort((a, b) => a.name.localeCompare(b.name, "id"));
+
+        fileList.replaceChildren();
+        markdownFiles.forEach(file => {
+          const item = document.createElement("li");
+          const link = document.createElement("a");
+          link.href = "#";
+          link.textContent = file.name;
+          link.addEventListener("click", event => {
+            event.preventDefault();
+            loadMarkdownFile(file.name, link);
+          });
+          item.appendChild(link);
+          fileList.appendChild(item);
+        });
+
+        if (markdownFiles.length) {
+          const firstLink = fileList.querySelector("a");
+          loadMarkdownFile(markdownFiles[0].name, firstLink);
+        }
+      } catch (error) {
+        console.error("Gagal membaca daftar file Markdown:", error);
       }
     }
 
     const menuToggle = document.getElementById("menuToggle");
     const menuPanel = document.getElementById("menuPanel");
-
     menuToggle.addEventListener("click", () => {
-      const isOpen = menuPanel.hidden;
-      menuPanel.hidden = !isOpen;
-      menuToggle.setAttribute("aria-expanded", String(isOpen));
+      const open = menuPanel.hidden;
+      menuPanel.hidden = !open;
+      menuToggle.setAttribute("aria-expanded", String(open));
     });
-
     document.addEventListener("click", event => {
       if (!event.target.closest(".floating-menu")) {
         menuPanel.hidden = true;
@@ -249,34 +215,28 @@
       });
       try { localStorage.setItem("edaran-theme", theme); } catch (_) {}
     }
-
     document.querySelectorAll("[data-theme-choice]").forEach(button => {
       button.addEventListener("click", () => setTheme(button.dataset.themeChoice));
     });
 
     const fontSize = document.getElementById("fontSize");
     const fontValue = document.getElementById("fontValue");
-
     function setFontSize(size) {
-      document.getElementById("content").style.setProperty("--content-font-size", size + "px");
+      content.style.setProperty("--content-font-size", size + "px");
       fontValue.value = size + " px";
       fontValue.textContent = size + " px";
       try { localStorage.setItem("edaran-font-size", size); } catch (_) {}
     }
-
     fontSize.addEventListener("input", () => setFontSize(fontSize.value));
 
     try {
-      const savedTheme = localStorage.getItem("edaran-theme");
-      const savedFontSize = localStorage.getItem("edaran-font-size");
-      if (["system", "light", "dark"].includes(savedTheme)) setTheme(savedTheme);
-      if (savedFontSize && Number(savedFontSize) >= 13 && Number(savedFontSize) <= 26) {
-        fontSize.value = savedFontSize;
-      }
+      const theme = localStorage.getItem("edaran-theme");
+      const size = localStorage.getItem("edaran-font-size");
+      if (["system", "light", "dark"].includes(theme)) setTheme(theme);
+      if (size && Number(size) >= 13 && Number(size) <= 26) fontSize.value = size;
     } catch (_) {}
-
     setFontSize(fontSize.value);
-    tampilkanEdaran();
+    loadFileList();
   </script>
 </body>
 </html>
