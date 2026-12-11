@@ -38,20 +38,22 @@
       padding: 24px clamp(18px, 5vw, 64px);
       background: var(--page);
     }
+    #homeView { width: 100%; }
+    #homeView[hidden], #content[hidden] { display: none; }
     #fileList {
-      display: flex; flex-wrap: wrap; gap: 8px 18px;
-      margin: 0 0 22px; padding: 0 0 14px;
-      border-bottom: 1px solid var(--line);
-      list-style: none;
+      display: flex; flex-direction: column; gap: 0;
+      margin: 0; padding: 0; list-style: none;
     }
+    #fileList li { border-bottom: 1px solid var(--line); }
     #fileList a {
-      color: var(--accent); text-decoration: none;
-      overflow-wrap: anywhere;
+      display: block; padding: 14px 4px;
+      color: var(--ink); text-decoration: none; overflow-wrap: anywhere;
     }
-    #fileList a:hover { text-decoration: underline; }
-    #fileList a[aria-current="page"] { font-weight: 700; text-decoration: underline; }
-    #content { width: 100%; max-width: none; font-size: var(--content-font-size, 16px); }
-    #content:empty { display: none; }
+    #fileList a:hover { color: var(--accent); }
+    #content {
+      width: 100%; max-width: none;
+      font-size: var(--content-font-size, 16px);
+    }
     #content h1, #content h2, #content h3, #content h4 {
       line-height: 1.35; margin: 1.4em 0 .65em; color: var(--accent);
     }
@@ -76,6 +78,13 @@
     }
     .menu-panel[hidden] { display: none; }
     .menu-title { margin: 0 0 14px; font-size: 1rem; font-weight: 700; }
+    .home-button {
+      display: block; width: 100%; padding: 9px 10px;
+      border: 1px solid var(--line); border-radius: 7px;
+      background: transparent; color: var(--ink);
+      text-align: left; font: inherit; cursor: pointer;
+    }
+    .home-button:hover { border-color: var(--accent); color: var(--accent); }
     .setting { margin-top: 14px; }
     .setting-label {
       display: block; margin-bottom: 8px;
@@ -96,7 +105,7 @@
     .font-control input { width: 100%; accent-color: var(--accent); }
     #fontValue { min-width: 42px; color: var(--muted); font-size: .85rem; text-align: right; }
     @media print {
-      .floating-menu, #fileList { display: none; }
+      .floating-menu { display: none; }
       main { min-height: 0; padding: 0; }
     }
   </style>
@@ -104,14 +113,15 @@
 <body>
   <div class="floating-menu">
     <button class="menu-toggle" id="menuToggle" type="button"
-      aria-label="Buka menu pengaturan" aria-expanded="false" aria-controls="menuPanel">
+      aria-label="Buka menu" aria-expanded="false" aria-controls="menuPanel">
       <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
         stroke-linecap="round" aria-hidden="true">
         <path d="M4 6h16M4 12h16M4 18h16"/>
       </svg>
     </button>
-    <section class="menu-panel" id="menuPanel" aria-label="Pengaturan tampilan" hidden>
-      <p class="menu-title">Pengaturan Tampilan</p>
+    <section class="menu-panel" id="menuPanel" aria-label="Menu" hidden>
+      <p class="menu-title">Menu</p>
+      <button class="home-button" id="homeButton" type="button">Home</button>
       <div class="setting">
         <span class="setting-label">Tema</span>
         <div class="theme-options" role="group" aria-label="Pilih tema">
@@ -131,10 +141,10 @@
   </div>
 
   <main>
-    <nav aria-label="Daftar pemberitahuan">
+    <section id="homeView" aria-label="Daftar pemberitahuan">
       <ul id="fileList"></ul>
-    </nav>
-    <article id="content" aria-live="polite"></article>
+    </section>
+    <article id="content" aria-live="polite" hidden></article>
   </main>
 
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
@@ -145,19 +155,31 @@
     const assetsApi = `https://api.github.com/repos/${owner}/${repository}/contents/assets?ref=${branch}`;
     const rawBase = `https://raw.githubusercontent.com/${owner}/${repository}/${branch}/assets/`;
     const fileList = document.getElementById("fileList");
+    const homeView = document.getElementById("homeView");
     const content = document.getElementById("content");
 
-    async function loadMarkdownFile(file, link) {
+    function showHome() {
+      content.hidden = true;
+      homeView.hidden = false;
+      content.replaceChildren();
+      document.title = "Info dan Pemberitahuan";
+      menuPanel.hidden = true;
+      menuToggle.setAttribute("aria-expanded", "false");
+    }
+
+    async function loadMarkdownFile(file) {
       try {
         const response = await fetch(rawBase + encodeURIComponent(file));
         if (!response.ok) throw new Error("HTTP " + response.status);
         const markdown = await response.text();
         content.innerHTML = marked.parse(markdown, { breaks: false });
-        fileList.querySelectorAll("a").forEach(a => a.removeAttribute("aria-current"));
-        link.setAttribute("aria-current", "page");
+        homeView.hidden = true;
+        content.hidden = false;
         document.title = file.replace(/\.md$/i, "");
+        menuPanel.hidden = true;
+        menuToggle.setAttribute("aria-expanded", "false");
+        window.scrollTo(0, 0);
       } catch (error) {
-        content.replaceChildren();
         console.error("Gagal memuat file Markdown:", error);
       }
     }
@@ -179,16 +201,11 @@
           link.textContent = file.name;
           link.addEventListener("click", event => {
             event.preventDefault();
-            loadMarkdownFile(file.name, link);
+            loadMarkdownFile(file.name);
           });
           item.appendChild(link);
           fileList.appendChild(item);
         });
-
-        if (markdownFiles.length) {
-          const firstLink = fileList.querySelector("a");
-          loadMarkdownFile(markdownFiles[0].name, firstLink);
-        }
       } catch (error) {
         console.error("Gagal membaca daftar file Markdown:", error);
       }
@@ -201,6 +218,7 @@
       menuPanel.hidden = !open;
       menuToggle.setAttribute("aria-expanded", String(open));
     });
+    document.getElementById("homeButton").addEventListener("click", showHome);
     document.addEventListener("click", event => {
       if (!event.target.closest(".floating-menu")) {
         menuPanel.hidden = true;
