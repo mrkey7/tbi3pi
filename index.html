@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7f5">
+  <title>Edaran Libur Semester Ganjil 2026/2027</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --ink: #202820;
+      --muted: #687368;
+      --line: #e3e9e2;
+      --paper: #ffffff;
+      --page: #f3f6f2;
+      --accent: #237a4b;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 32px 16px;
+      background: var(--page);
+      color: var(--ink);
+      font: 16px/1.75 system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    main {
+      width: min(100%, 820px);
+      margin: 0 auto;
+      padding: clamp(24px, 5vw, 56px);
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 14px;
+      box-shadow: 0 8px 30px rgb(25 50 30 / 5%);
+    }
+    header {
+      margin-bottom: 30px;
+      padding-bottom: 18px;
+      border-bottom: 2px solid var(--accent);
+    }
+    .eyebrow {
+      margin: 0 0 6px;
+      color: var(--accent);
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .1em;
+      text-transform: uppercase;
+    }
+    h1 { margin: 0; font-size: clamp(1.45rem, 4vw, 2rem); line-height: 1.3; }
+    #content h3 {
+      margin: 1.8em 0 .65em;
+      color: var(--accent);
+      font-size: 1.08rem;
+    }
+    #content p { margin: .85em 0; }
+    #content ol, #content ul { padding-left: 1.5rem; }
+    #content li { padding-left: .25rem; margin: .35em 0; }
+    #content li::marker { color: var(--accent); font-weight: 700; }
+    #content strong { font-weight: 700; }
+    #content em { color: #39463b; }
+    #status { color: var(--muted); text-align: center; }
+    footer {
+      margin-top: 36px;
+      padding-top: 16px;
+      border-top: 1px solid var(--line);
+      color: var(--muted);
+      font-size: .82rem;
+      text-align: center;
+    }
+    @media print {
+      body { padding: 0; background: #fff; }
+      main { width: 100%; padding: 0; border: 0; box-shadow: none; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <p class="eyebrow">Yayasan Hajarun Najah</p>
+      <h1>Edaran Libur Semester Ganjil<br>Tahun Pelajaran 2026/2027</h1>
+    </header>
+    <article id="content" aria-live="polite">
+      <p id="status">Memuat isi surat edaran…</p>
+    </article>
+    <footer>Dokumen edaran · Tahun Pelajaran 2026/2027</footer>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script>
+    const markdownPath = "assets/Edaran%20Libur%20Semester%20Ganjil%202026-2027.md";
+
+    async function tampilkanEdaran() {
+      const area = document.getElementById("content");
+
+      try {
+        const response = await fetch(markdownPath);
+        if (!response.ok) throw new Error("HTTP " + response.status);
+
+        const markdown = await response.text();
+        if (!window.marked) throw new Error("Pustaka Markdown gagal dimuat.");
+
+        area.innerHTML = marked.parse(markdown, { breaks: false });
+      } catch (error) {
+        area.innerHTML =
+          "<p>Isi surat edaran tidak dapat dimuat.</p>" +
+          "<p>Pastikan halaman dibuka melalui web server dan file Markdown tersedia di folder <code>assets</code>.</p>" +
+          "<p><small>" + error.message + "</small></p>";
+      }
+    }
+
+    tampilkanEdaran();
+  </script>
+</body>
+</html>
