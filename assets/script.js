@@ -97,11 +97,6 @@ document.addEventListener("click", event => {
   if (!event.target.closest(".floating-menu")) closeMenu();
 });
 
-window.addEventListener("popstate", () => {
-  const id = decodeURIComponent(window.location.hash.slice(1));
-  if (id) loadMarkdownFile(id, false);
-  else showHome(false);
-});
 window.addEventListener("hashchange", () => {
   const id = decodeURIComponent(window.location.hash.slice(1));
   if (id) loadMarkdownFile(id, false);
