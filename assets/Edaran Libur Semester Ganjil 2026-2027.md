@@ -38,4 +38,4 @@ Demikian surat edaran ini disampaikan untuk menjadi perhatian dan pedoman bagi s
 *Wassalamu’alaikum Warahmatullahi Wabarakatuh.*
 
 
-[**Baca file PDF**] (https://drive.google.com/file/d/15akL4K602K4F-SYF3rsNXEyPpPdN7NzI/view?usp=sharing)
+[**Baca file PDF**](https://drive.google.com/file/d/15akL4K602K4F-SYF3rsNXEyPpPdN7NzI/view?usp=sharing)
