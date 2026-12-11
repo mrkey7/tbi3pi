@@ -1,7 +1,7 @@
 const owner = "mrkey7";
 const repository = "tbi3pi";
 const branch = "main";
-const assetsApi = `https://api.github.com/repos/${owner}/${repository}/contents/assets?ref=${branch}`;
+const infoMapUrl = `https://raw.githubusercontent.com/${owner}/${repository}/${branch}/assets/info.json`;
 const rawBase = `https://raw.githubusercontent.com/${owner}/${repository}/${branch}/assets/`;
 
 const fileList = document.getElementById("fileList");
@@ -9,6 +9,7 @@ const homeView = document.getElementById("homeView");
 const content = document.getElementById("content");
 const menuToggle = document.getElementById("menuToggle");
 const menuPanel = document.getElementById("menuPanel");
+let infoMap = {};
 
 function closeMenu() {
   menuPanel.hidden = true;
@@ -22,14 +23,18 @@ function showHome(updateUrl = true) {
   document.title = "Info dan Pemberitahuan";
   closeMenu();
 
-  if (updateUrl) {
-    const url = new URL(window.location.href);
-    url.searchParams.delete("info");
-    history.pushState({}, "", url.pathname + url.search + url.hash);
+  if (updateUrl && window.location.hash) {
+    history.pushState({}, "", window.location.pathname + window.location.search);
   }
 }
 
-async function loadMarkdownFile(file, updateUrl = true) {
+async function loadMarkdownFile(id, updateUrl = true) {
+  const file = infoMap[id];
+  if (!file) {
+    showHome(false);
+    return;
+  }
+
   try {
     const response = await fetch(rawBase + encodeURIComponent(file));
     if (!response.ok) throw new Error("HTTP " + response.status);
@@ -42,49 +47,43 @@ async function loadMarkdownFile(file, updateUrl = true) {
     closeMenu();
     window.scrollTo(0, 0);
 
-    if (updateUrl) {
-      const url = new URL(window.location.href);
-      url.searchParams.set("info", file);
-      history.pushState({}, "", url.pathname + url.search + url.hash);
+    if (updateUrl && window.location.hash !== "#" + id) {
+      history.pushState({}, "", window.location.pathname + window.location.search + "#" + id);
     }
   } catch (error) {
     console.error("Gagal memuat file Markdown:", error);
   }
 }
 
-async function loadFileList() {
-  try {
-    const response = await fetch(assetsApi);
-    if (!response.ok) throw new Error("HTTP " + response.status);
+function renderFileList() {
+  fileList.replaceChildren();
 
-    const files = await response.json();
-    const markdownFiles = files
-      .filter(file => file.type === "file" && file.name.toLowerCase().endsWith(".md"))
-      .sort((a, b) => a.name.localeCompare(b.name, "id"));
-
-    fileList.replaceChildren();
-    markdownFiles.forEach(file => {
-      const item = document.createElement("li");
-      const link = document.createElement("a");
-      const targetUrl = new URL(window.location.href);
-      targetUrl.searchParams.set("info", file.name);
-      link.href = targetUrl.pathname + targetUrl.search + targetUrl.hash;
-      link.textContent = file.name;
-      link.addEventListener("click", event => {
-        if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
-        event.preventDefault();
-        loadMarkdownFile(file.name);
-      });
-      item.appendChild(link);
-      fileList.appendChild(item);
+  Object.entries(infoMap).forEach(([id, file]) => {
+    const item = document.createElement("li");
+    const link = document.createElement("a");
+    link.href = "#" + encodeURIComponent(id);
+    link.textContent = file;
+    link.addEventListener("click", event => {
+      if (event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+      event.preventDefault();
+      loadMarkdownFile(id);
     });
+    item.appendChild(link);
+    fileList.appendChild(item);
+  });
+}
 
-    const requestedFile = new URLSearchParams(window.location.search).get("info");
-    if (requestedFile && markdownFiles.some(file => file.name === requestedFile)) {
-      await loadMarkdownFile(requestedFile, false);
-    }
+async function loadInfoMap() {
+  try {
+    const response = await fetch(infoMapUrl);
+    if (!response.ok) throw new Error("HTTP " + response.status);
+    infoMap = await response.json();
+    renderFileList();
+
+    const requestedId = decodeURIComponent(window.location.hash.slice(1));
+    if (requestedId) await loadMarkdownFile(requestedId, false);
   } catch (error) {
-    console.error("Gagal membaca daftar file Markdown:", error);
+    console.error("Gagal membaca pemetaan info.json:", error);
   }
 }
 
@@ -97,9 +96,15 @@ document.getElementById("homeButton").addEventListener("click", () => showHome()
 document.addEventListener("click", event => {
   if (!event.target.closest(".floating-menu")) closeMenu();
 });
+
 window.addEventListener("popstate", () => {
-  const requestedFile = new URLSearchParams(window.location.search).get("info");
-  if (requestedFile) loadMarkdownFile(requestedFile, false);
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  if (id) loadMarkdownFile(id, false);
+  else showHome(false);
+});
+window.addEventListener("hashchange", () => {
+  const id = decodeURIComponent(window.location.hash.slice(1));
+  if (id) loadMarkdownFile(id, false);
   else showHome(false);
 });
 
@@ -131,4 +136,4 @@ try {
   if (size && Number(size) >= 13 && Number(size) <= 26) fontSize.value = size;
 } catch (_) {}
 setFontSize(fontSize.value);
-loadFileList();
+loadInfoMap();
